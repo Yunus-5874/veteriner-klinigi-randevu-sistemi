@@ -1,4 +1,4 @@
-using System.C.  omponentModel.DataAnnotations;
+using System.C.    omponentModel.DataAnnotations;
 
 namespace VetClinicSystem.Models;
 
