@@ -5,7 +5,7 @@ namespace VetClinicSystem.Models;
 public class Clinic
 {
     public int Id { get; set; }
-
+7ı8ukt
     [Required(ErrorMessage = "Klinik adı zorunludur.")]
     [StringLength(120)]
     public string Name { get; set; } = string.Empty;
