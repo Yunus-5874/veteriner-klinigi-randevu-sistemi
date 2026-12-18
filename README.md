@@ -7,7 +7,7 @@ VetClinicSystem — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
   • GitHub | veteriner-klinigi-randevu-sistemi (https://github.com/Yunus-5874/veteriner-klinigi-randevu-sistemi)
 
 İçindekiler
-<img width="637" height="350" alt="randevu oluştur" src="https://github.com/user-attachments/assets/9718ce74-2f8e-4656-8677-f2c23ff8cae0" />
+
 
 1. Projenin amacı
 2. Teknolojiler
@@ -47,7 +47,6 @@ Yönetim ekranı
 
 Geliştirme sırasında alınan görüntüde veteriner ekleme formu yer alır.
 
-[Görsel: Veteriner ekleme formu | docs/screenshots/veteriner-ekleme-formu.webp]
 
 4. İş akışları
 
@@ -126,7 +125,7 @@ Yerel PowerShell testinde görülen durum kodu
 
 Aşağıdaki ekran görüntüsü HTTP 200 sonucunu gösterir. Bu testin yanıt gövdesi görüntüde yer almamaktadır. Yerel kullanıcı yolu gizlenmiştir.
 
-[Görsel: PowerShell ile aşı uç noktasından HTTP 200 yanıtı | docs/screenshots/rest-http-200.png]
+<img width="796" height="356" alt="http200" src="https://github.com/user-attachments/assets/a88f410b-d460-4b30-bd63-1a662dcd7f99" />
 
 DTO yanıtına örnek
 
@@ -160,13 +159,14 @@ MCP Inspector araç listesi
 
 Hizmet 2 ve 21.12.2026 tarihi için yapılan çağrı iki veterinerden toplam 64 saat aralığı döndürdü. İlk aralık 09.00–09.05 olarak görüldü.
 
-[Görsel: uygun_saatler giriş ve yanıtı | docs/screenshots/mcp-uygun-saatler.webp]
+
+<img width="635" height="350" alt="uygun saatler" src="https://github.com/user-attachments/assets/fc6a800d-43b5-4e9a-be23-3dda5778735c" />
 
 7.2 Aşı takvimini sorgulama
 
 petId değeri 9 ile yapılan çağrı aşı bilgilerini döndürdü. Görüntüde araç girdisi ve yanıtın bir bölümü görülür.
+<img width="637" height="320" alt="Ası yakvimi" src="https://github.com/user-attachments/assets/d8fea9ea-fea0-4e95-836e-7ae36345bd07" />
 
-[Görsel: asi_takvimi giriş ve yanıtı | docs/screenshots/mcp-asi-takvimi.webp]
 
 7.3 Randevu oluşturma
 
@@ -185,7 +185,8 @@ Araç yanıtının içeriği
     {"appointmentId":10,"status":"Pending"}
 
 
-[Görsel: randevu_olustur giriş ve yanıtı | docs/screenshots/mcp-randevu-olustur.webp]
+
+<img width="637" height="350" alt="randevu oluştur" src="https://github.com/user-attachments/assets/e7e2500b-3532-46c4-9dc8-38b7601a4e0a" />
 
 Randevunun uygulamada göründüğü ve admin tarafından onaylandığı bildirildi.
 
