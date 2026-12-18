@@ -6,6 +6,7 @@ VetClinicSystem — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
   • GitHub | veteriner-klinigi-randevu-sistemi (https://github.com/Yunus-5874/veteriner-klinigi-randevu-sistemi)
 
 İçindekiler
+<img width="637" height="350" alt="randevu oluştur" src="https://github.com/user-attachments/assets/9718ce74-2f8e-4656-8677-f2c23ff8cae0" />
 
 1. Projenin amacı
 2. Teknolojiler
