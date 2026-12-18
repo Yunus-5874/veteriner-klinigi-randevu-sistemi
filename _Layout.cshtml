@@ -1,0 +1,406 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        @ViewData["Title"] - VetClinicSystem
+    </title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/VetClinicSystem.styles.css"
+          asp-append-version="true" />
+
+</head>
+
+<body>
+
+<header>
+
+    <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+
+        <div class="container-fluid">
+
+            <a class="navbar-brand"
+               asp-area=""
+               asp-controller="Home"
+               asp-action="Index">
+
+                VetClinicSystem
+
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Menüyü aç veya kapat">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between"
+                 id="mainNavbar">
+
+                <ul class="navbar-nav flex-grow-1">
+
+                    <li class="nav-item">
+
+                        <a class="nav-link text-dark"
+                           asp-area=""
+                           asp-controller="Home"
+                           asp-action="Index">
+
+                            Ana Sayfa
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a class="nav-link text-dark"
+                           asp-area=""
+                           asp-controller="Home"
+                           asp-action="Privacy">
+
+                            Gizlilik
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a class="nav-link text-dark"
+                           asp-area=""
+                           asp-controller="Veterinarians"
+                           asp-action="Index">
+
+                            Veterinerleri Gör
+
+                        </a>
+
+                    </li>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (User.IsInRole("Member"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="AssistantAccess" asp-action="Index">
+                                    API ve MCP Erişimi
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="VaccineFollowUps"
+                                   asp-action="Index">
+
+                                    Aşı Takibim
+
+                                </a>
+
+                            </li>
+                        }
+
+                        <li class="nav-item">
+
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Notifications"
+                               asp-action="Index">
+
+                                Bildirimlerim
+
+                            </a>
+
+                        </li>
+
+                        if (User.IsInRole("Admin") ||
+                            User.IsInRole("Member"))
+                        {
+                            <li class="nav-item">
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a class="nav-link text-dark"
+                                       asp-area=""
+                                       asp-controller="AdminPets"
+                                       asp-action="Index">
+
+                                        Hayvanlarım
+
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a class="nav-link text-dark"
+                                       asp-area=""
+                                       asp-controller="Pets"
+                                       asp-action="Index">
+
+                                        Hayvanlarım
+
+                                    </a>
+                                }
+
+                            </li>
+                        }
+
+                        if (User.IsInRole("Veterinarian") ||
+                            User.IsInRole("Member") ||
+                            User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a class="nav-link text-dark"
+                                       asp-area=""
+                                       asp-controller="AdminAppointments"
+                                       asp-action="Index">
+
+                                        Randevularım
+
+                                    </a>
+                                }
+                                else if (User.IsInRole("Veterinarian"))
+                                {
+                                    <a class="nav-link text-dark"
+                                       asp-area=""
+                                       asp-controller="VeterinarianAppointments"
+                                       asp-action="Index">
+
+                                        Randevularım
+
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a class="nav-link text-dark"
+                                       asp-area=""
+                                       asp-controller="Appointments"
+                                       asp-action="Index">
+
+                                        Randevularım
+
+                                    </a>
+                                }
+
+                            </li>
+                        }
+
+                        if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="AppointmentReviews"
+                                   asp-action="Index">
+
+                                    Randevu Onayları
+
+                                </a>
+
+                            </li>
+                        }
+
+                        if (User.IsInRole("Veterinarian"))
+                        {
+                            <li class="nav-item">
+
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Examinations"
+                                   asp-action="Index">
+
+                                    Muayenelerim
+
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="VeterinarianVaccines"
+                                   asp-action="Index">
+
+                                    Aşı Takip İşlemlerim
+
+                                </a>
+
+                            </li>
+                        }
+
+                        if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item dropdown">
+
+                                <a class="nav-link dropdown-toggle text-dark"
+                                   href="#"
+                                   id="adminMenu"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+
+                                    Admin Paneli
+
+                                </a>
+
+                                <ul class="dropdown-menu"
+                                    aria-labelledby="adminMenu">
+
+                                    <li>
+                                        <a class="dropdown-item" asp-area="" asp-controller="Clinics" asp-action="Index">
+                                            Klinik ve Çalışma Saatleri
+                                        </a>
+                                    </li>
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           asp-area=""
+                                           asp-controller="VeterinarianProfiles"
+                                           asp-action="Index">
+
+                                            Veteriner Yönetimi
+
+                                        </a>
+
+                                    </li>
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           asp-area=""
+                                           asp-controller="AdminVaccines"
+                                           asp-action="Index">
+
+                                            Veteriner Aşı İşlemleri
+
+                                        </a>
+
+                                    </li>
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           asp-area=""
+                                           asp-controller="VeterinaryServices"
+                                           asp-action="Index">
+
+                                            Hizmet Yönetimi
+
+                                        </a>
+
+                                    </li>
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           asp-area=""
+                                           asp-controller="LegacyMembers"
+                                           asp-action="Index">
+
+                                            Eski Üye Hesapları
+
+                                        </a>
+
+                                    </li>
+
+                                    <li>
+
+                                        <a class="dropdown-item"
+                                           asp-area=""
+                                           asp-controller="VeterinarianWorkingHours"
+                                           asp-action="Index">
+
+                                            Çalışma Saatleri
+
+                                        </a>
+
+                                    </li>
+
+                                </ul>
+
+                            </li>
+                        }
+                    }
+
+                </ul>
+
+                @await Html.PartialAsync("_LoginPartial")
+
+            </div>
+
+        </div>
+
+    </nav>
+
+</header>
+
+<div class="container">
+
+    <main role="main"
+          class="pb-3">
+
+        @RenderBody()
+
+    </main>
+
+</div>
+
+<footer class="border-top footer text-muted">
+
+    <div class="container">
+
+        &copy; @DateTime.Now.Year - VetClinicSystem
+
+        <a asp-area=""
+           asp-controller="Home"
+           asp-action="Privacy">
+
+            Gizlilik
+
+        </a>
+
+    </div>
+
+</footer>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="~/js/site.js"
+        asp-append-version="true"></script>
+
+@await RenderSectionAsync(
+    "Scripts",
+    required: false)
+
+</body>
+
+</html>

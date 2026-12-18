@@ -1,0 +1,75 @@
+﻿@model IEnumerable<VetClinicSystem.Models.VeterinarianWorkingHour>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Veteriner Çalışma Saatleri";
+    var turkishCulture = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Veteriner Çalışma Saatleri</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            Çalışma Saati Ekle
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string message)
+    {
+        <div class="alert alert-success">@message</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Henüz çalışma saati kaydı yok.
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Veteriner</th>
+                    <th>Gün</th>
+                    <th>Saat</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hour in Model)
+                {
+                    <tr>
+                        <td>@hour.VeterinarianProfile.FullName</td>
+                        <td>
+                            @turkishCulture.DateTimeFormat
+                            .GetDayName(hour.DayOfWeek)
+                        </td>
+                        <td>
+                            @if (!hour.IsClosed)
+                            {
+                                @hour.OpensAt.ToString("HH:mm")
+                                <span>–</span>
+                                @hour.ClosesAt.ToString("HH:mm")
+                            }
+                            else
+                            {
+                                <span>—</span>
+                            }
+                        </td>
+                        <td>
+                            @if (hour.IsClosed)
+                            {
+                                <span class="badge bg-secondary">Kapalı</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Açık</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

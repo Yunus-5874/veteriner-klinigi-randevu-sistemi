@@ -1,0 +1,72 @@
+﻿@model VetClinicSystem.Models.ViewModels.VeterinarianWorkingHourFormViewModel
+
+@{
+    ViewData["Title"] = "Çalışma Saati Ekle";
+}
+
+<div class="container mt-4">
+    <h1>Çalışma Saati Ekle</h1>
+
+    @if (Model.Veterinarians.Count == 0)
+    {
+        <div class="alert alert-warning">
+            Etkin veteriner profili bulunamadı. Önce bir veteriner profili ekleyin.
+        </div>
+    }
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="VeterinarianProfileId"
+                   class="form-label"></label>
+            <select asp-for="VeterinarianProfileId"
+                    asp-items="Model.Veterinarians"
+                    class="form-select">
+                <option value="">Veteriner seçin</option>
+            </select>
+            <span asp-validation-for="VeterinarianProfileId"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DayOfWeek" class="form-label"></label>
+            <select asp-for="DayOfWeek"
+                    asp-items="Model.Days"
+                    class="form-select">
+                <option value="">Gün seçin</option>
+            </select>
+            <span asp-validation-for="DayOfWeek"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsClosed" class="form-check-input" />
+            <label asp-for="IsClosed" class="form-check-label"></label>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="OpensAt" class="form-label"></label>
+            <input asp-for="OpensAt" type="time" class="form-control" />
+            <span asp-validation-for="OpensAt" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ClosesAt" class="form-label"></label>
+            <input asp-for="ClosesAt" type="time" class="form-control" />
+            <span asp-validation-for="ClosesAt" class="text-danger"></span>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary"
+                disabled="@(Model.Veterinarians.Count == 0)">
+            Kaydet
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
