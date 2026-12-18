@@ -1,0 +1,16 @@
+﻿@page
+@model VetClinicSystem.Areas.Identity.Pages.Account.RegisterConfirmationModel
+@{
+    ViewData["Title"] = "E-posta doğrulama";
+}
+<div class="container mt-4">
+    <h1>E-posta doğrulama</h1>
+    <p>Hesabınızı kullanmak için e-posta doğrulamasını tamamlayın.</p>
+    @if (Model.DevelopmentLink is string link)
+    {
+        <div class="alert alert-info">
+            Yalnızca geliştirme ortamında doğrulama bağlantısı gösterilir.
+            <a href="@link">E-postamı doğrula</a>
+        </div>
+    }
+</div>
