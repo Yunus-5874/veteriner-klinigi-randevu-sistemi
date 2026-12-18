@@ -1,144 +1,230 @@
-# VetClinicSystem aşı takibi ve bildirimler
+VetClinicSystem — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-Bu ekleme, önceki ASP.NET Core MVC / EF Core / SQL Server
-ve Identity kodlarına göre hazırlanmıştır.
+  • Öğrenci | Yunus Emre Yılmaz
+  • Öğrenci numarası | G211210044
+  • Ders grubu | 2-A
+  • GitHub | veteriner-klinigi-randevu-sistemi (https://github.com/Yunus-5874/veteriner-klinigi-randevu-sistemi)
 
-Bildirimler uygulama içindedir.
-E-posta veya SMS gönderimi yapılandırılmaz.
+İçindekiler
 
-## Dosyalar
+1. Projenin amacı
+2. Teknolojiler
+3. Kullanıcı rolleri
+4. İş akışları
+5. Veritabanı modeli
+6. REST API
+7. MCP entegrasyonu
+8. Test sonuçları
+9. Yerel çalıştırma
+10. Kodda önemli noktalar
 
-ZIP içindeki Controllers, Data, Models, Services, Views
-ve Program.cs dosyalarını, .csproj dosyasının bulunduğu
-proje klasörüne aynı yolları koruyarak yerleştirin.
+1. Projenin amacı
 
-Var olan Program.cs, ApplicationDbContext.cs,
-ExaminationsController.cs ve _Layout.cshtml dosyalarının
-tam sürümleri pakettedir.
+VetClinicSystem, bir veteriner kliniğinin hizmetlerini, hekimlerin çalışma saatlerini, evcil hayvan kayıtlarını ve randevularını yönetmek için geliştirilmiş bir web uygulamasıdır. Muayene notları ve aşı takibi aynı sistemde tutulur. Üyeler kendi hayvanları için randevu alabilir ve aşı takibi başlatabilir. Veterinerler kendilerine atanan takip taleplerini değerlendirir ve aşı dozlarını planlar.
 
-Kendi eklemelerinizi kaybetmemek için değiştirmeden önce
-karşılaştırın. Aynı sınıftan iki tane oluşturmayın.
+Uygulama tek klinik üzerinden çalışır. Web arayüzüne ek olarak REST API ve MCP sunucusu, uygun saatleri sorgulama, aşı geçmişini görüntüleme ve randevu oluşturma işlemlerini sunar.
 
-Paket, önceki projedeki Appointment.ExaminationNotes
-ve Appointment.ExaminedAtUtc alanlarını,
-VaccineRecord.Pet, VaccineName, AdministeredOn
-ve NextDueDate alanlarını, Pet.OwnerUserId ilişkisini
-ve mevcut servisleri kullanır.
+2. Teknolojiler
 
-Alanların sizde farklı olması halinde kodu uyarlamak gerekir.
+  • ASP.NET Core MVC, C#, Razor | Denetleyiciler, modeller ve web görünümleri
+  • .NET 10 | Uygulamanın hedef çalışma ortamı
+  • Entity Framework Core, LINQ, SQL Server | Veri erişimi, sorgular ve migration yönetimi
+  • ASP.NET Core Identity | Üyelik, oturum ve rol denetimi
+  • Bootstrap 5, HTML, CSS, JavaScript, jQuery | Arayüz, etkileşim ve istemci tarafı doğrulama
+  • ModelContextProtocol.AspNetCore | HTTP üzerinden MCP araçlarının sunulması
 
-SQL sorgusu önceki migration'daki
-VaccineRecords ve Pets tablo adlarına dayanır.
+3. Kullanıcı rolleri
 
-## Kurulum
+  • Admin | Klinik ve çalışma saatlerini, hizmetleri, veterinerleri ve hizmet atamalarını yönetir. Randevuları onaylar veya reddeder. Aşı işlemlerini görüntüler.
+  • Veterinarian | Kendisine atanmış randevular için muayene notu girer. Aşı takip taleplerini değerlendirir, dozları planlar ve uygulama durumunu kaydeder.
+  • Member | Kendi hayvanlarını ve randevularını yönetir. Aşı takibi için veteriner seçer ve bildirimlerini görüntüler.
 
-1. Shift+F5 ile uygulamayı durdurun.
-   Proje ve veritabanı yedeği alın.
+Randevu onayı bu sürümde admin rolüne verilmiştir. Ödev yönergesinde veterinerin kendi randevularını da onaylaması beklenir. Bu projede tercih edilen admin onayı sunumda açıklanmalıdır. Veterinerin aşı takip talebini onaylaması ayrı bir işlemdir.
 
-2. Dosyaları kopyalayın.
-   Önceden değişmiş dosyaları karşılaştırıp
-   kendi değişikliklerinizi koruyun.
+Yönetim ekranı
 
-3. Ctrl+Shift+B ile derleyin.
-   Paket Yöneticisi Konsolu'nda varsayılan projenin
-   VetClinicSystem olduğunu kontrol edin.
+Geliştirme sırasında alınan görüntüde veteriner ekleme formu yer alır.
 
-4. Get-Migration ile mevcut migration'ları kontrol edin.
-   UserNotifications tablosunu oluşturan bir migration
-   henüz yoksa Add-Migration AddUserNotifications çalıştırın.
+[Görsel: Veteriner ekleme formu | docs/screenshots/veteriner-ekleme-formu.webp]
 
-5. Oluşan migration'ın Up metodunu inceleyin.
-   Beklenen yeni tablo UserNotifications,
-   ilişkisi ve indeksleridir.
+4. İş akışları
 
-   Beklenmeyen silme veya başka şema değişiklikleri varsa
-   uygulamadan önce inceleyin.
+Randevu
 
-   Önceki muayene alanları da henüz migration'a
-   eklenmediyse bunlar da görünebilir.
+1. Üye hayvanını, hizmeti, veterineri ve tarihi seçer.
+2. Sistem hayvanın üyeye ait olup olmadığını, hizmetin ve veterinerin etkinliğini, hizmet atamasını ve çalışma saatlerini kontrol eder.
+3. Hizmet süresi dikkate alınarak aynı veteriner veya hayvan için bekleyen ve onaylı randevularla çakışma aranır.
+4. Uygun randevu bekliyor durumunda kaydedilir. Hizmetin o andaki süresi ve ücreti randevuda saklanır.
+5. Admin randevuyu onaylar veya reddeder. Atanmış veteriner muayene notunu girerek randevuyu tamamlayabilir.
 
-   Aynı değişiklik için ikinci migration oluşturmayın.
+AppointmentBookingService randevu kurallarını uygular. Çakışma kontrolü ve kayıt, SQL Server üzerinde serializable işlem içinde yürütülür. Klinik ve veteriner saatlerini değerlendirmek için VeterinarianScheduleService kullanılır.
 
-6. Bekleyen migration'ları inceledikten sonra
-   Update-Database çalıştırın.
+Aşı takibi ve bildirim
 
-   Get-Migration ile Applied=True olduğunu doğrulayın.
+Üye bir veteriner seçerek takip talebi gönderir. Seçilen veteriner talebi onayladıktan sonra aşı adı ve doz tarihlerini planlar. Uygulanan dozun durumu kaydedilir. Aynı adlı dozlar için yeni planlarda en az 24 saat aralık aranır. Eski, yalnızca tarih içeren kayıtlarda aynı takvim günü kontrol edilir.
 
-7. F5 ile başlatın.
+VaccineReminderWorker, uygulama çalışırken planlanan dozları yaklaşık dakikada bir kontrol eder. Doz zamanı gelecek 12 saatlik aralığa girdiğinde üyeye uygulama içi bildirim oluşturulur. Tekrarlanan kontroller için bildirim anahtarı kullanılır. Uygulama kapalıysa arka plan görevi çalışmaz.
 
-   Veritabanı henüz güncellenmediyse arka plan görevi
-   hata günlüğü yazabilir.
+Doğrulama ve erişim
 
-## Davranış
+Formlarda veri açıklamaları ve denetleyicilerin model durumu kontrolleri kullanılır. Örneğin hayvan ağırlığı için aralık, hizmet için süre ve ücret sınırları tanımlıdır. İlgili formlarda jQuery doğrulama betikleri istemci tarafı geri bildirim sağlar. Sunucu kendi kontrollerini de uygular.
 
-- Aşı Takibim yalnızca oturum açan kişinin
-  hayvanlarının kayıtlarını gösterir.
+Üye sorguları giriş yapan kullanıcının kimliğiyle sınırlandırılır. Rol gerektiren denetleyiciler yetkilendirme kullanır. REST ve MCP erişiminde üye için oluşturulan süreli Bearer anahtarı gerekir. Anahtarlar rapora veya depoya eklenmemelidir.
 
-- Sonraki doz tarihi yarın olan son aşı kaydı için
-  bildirim oluşturulur.
+5. Veritabanı modeli
 
-  Görev başlangıçta ve her 5 dakikada bir kontrol eder.
+Aşağıdaki ER diyagramı temel varlıkları ve ilişkilerini gösterir. Identity kullanıcı ve rol tablolarının tümü diyagramda ayrıntılandırılmamıştır.
 
-  Uygulama ancak doz günü açılırsa
-  aynı gün telafi bildirimi oluşturulur.
+Temel ilişkiler
+  IDENTITY_USER — PET (bire çok)
+  IDENTITY_USER — VETERINARIAN_PROFILE (bire sıfır veya bir)
+  IDENTITY_USER — USER_NOTIFICATION (bire çok)
+  CLINIC — CLINIC_WORKING_HOUR (bire çok)
+  VETERINARIAN_PROFILE — VETERINARIAN_WORKING_HOUR (bire çok)
+  VETERINARIAN_PROFILE — VETERINARIAN_SERVICE_ASSIGNMENT (bire çok)
+  VETERINARY_SERVICE — VETERINARIAN_SERVICE_ASSIGNMENT (bire çok)
+  PET — APPOINTMENT (bire çok)
+  VETERINARY_SERVICE — APPOINTMENT (bire çok)
+  VETERINARIAN_PROFILE — APPOINTMENT (bire çok)
+  PET — VACCINE_RECORD (bire çok)
+  PET — VACCINE_FOLLOW_UP (bire sıfır veya bir)
+  VETERINARIAN_PROFILE — VACCINE_FOLLOW_UP (bire çok)
+  VACCINE_FOLLOW_UP — VACCINE_PLAN_DOSE (bire çok)
+  VETERINARIAN_PROFILE — VACCINE_PLAN_DOSE (bire çok)
 
-- Takvim günü hesabı Europe/Istanbul saat dilimine göredir.
-  Bu kural tam 24 saat öncesi garantisi vermez.
 
-- Aynı hayvanda aynı aşı adıyla daha yeni uygulanmış
-  doz kaydı varsa eski doz için hatırlatma üretilmez.
+- Pet hayvanın türünü, ırkını, doğum tarihini ve kilosunu içerir. OwnerUserId sahibi gösterir.
+- VeterinarianProfile Identity hesabına bağlıdır. Hizmetler ile ilişkisi VeterinarianServiceAssignment üzerinden kurulur.
+- Appointment hayvanı, hizmeti ve veterineri bağlar. Başlangıç, durum, rezervasyon anındaki süre ve ücret ile muayene notu bilgilerini taşır.
+- VaccineFollowUp seçilen veteriner ve talep durumunu, VaccinePlanDose ise dozun tarihini ve durumunu tutar. Eski VaccineRecord kayıtları geçmiş olarak korunur.
+- UserNotification alıcıyı, bildirim türünü ve okunma zamanını saklar.
 
-  Adların tutarlı girilmesi gerekir.
+6. REST API
 
-- Aynı kayıt, tarih ve sahip için yinelenen
-  bildirim oluşturulmaz.
+REST uçları /api/clinic altında sunulur. Üye kimliği geçici Bearer erişim anahtarından alınır. API, veritabanı varlıkları yerine DTO biçiminde sonuç döndürür.
 
-  Tarih değişirse yeni tarih için yeniden
-  bildirim oluşabilir.
+  • GET | /api/clinic/available-slots?serviceId=2&date=2026-12-21 | Hizmete ve tarihe göre uygun saatleri getirir.
+  • GET | /api/clinic/pets/{petId}/vaccines | Üyenin kendi hayvanının aşı geçmişini ve planını getirir.
+  • POST | /api/clinic/appointments | Kuralları sağlayan bekleyen randevuyu oluşturur.
 
-  Önceki bildirimler geçmişte kalır.
+Başarılı okumada 200, oluşturmada 201 döner. Geçersiz girdi 400, kimlik doğrulaması eksik istek 401, bulunamayan veya kullanıcıya ait olmayan kayıt 404, çakışma 409 ile karşılanır. Yetki politikası 403 yanıtı da verebilir.
 
-- Sonraki doz tarihi boşsa hatırlatma oluşturulmaz.
+REST isteği ve yanıtı
 
-  Uygulama kapalıyken görev çalışmaz.
+Örnek istek
 
-  Doz günü de kapalı kalırsa o doz için
-  otomatik bildirim oluşturulmaz.
+    GET /api/clinic/pets/9/vaccines HTTP/1.1
+    Authorization: Bearer <accessToken>
 
-- Veteriner onaylı kendi randevusunu muayene notuyla
-  tamamladığında not ve hayvan sahibinin bildirimi
-  aynı veritabanı işlemi içinde kaydedilir.
 
-  Daha önce tamamlanmış randevular
-  geriye dönük bildirilmez.
+Yerel PowerShell testinde görülen durum kodu
 
-- Bildirimlerim yalnızca oturum açan kişinin
-  bildirimlerini gösterir.
+    HTTP 200
 
-  Okundu olarak işaretleme de sahiplik kontrolü yapar.
 
-## Test
+Aşağıdaki ekran görüntüsü HTTP 200 sonucunu gösterir. Bu testin yanıt gövdesi görüntüde yer almamaktadır. Yerel kullanıcı yolu gizlenmiştir.
 
-1. Müşteri hesabında bir hayvan ve yarın için
-   sonraki doz tarihi olan bir aşı kaydı oluşturun.
+[Görsel: PowerShell ile aşı uç noktasından HTTP 200 yanıtı | docs/screenshots/rest-http-200.png]
 
-   Uygulama açıkken en fazla yaklaşık 5 dakika
-   bekleyip Bildirimlerim sayfasını yenileyin.
+DTO yanıtına örnek
 
-   Aşı Takibim sayfasında tarihi de kontrol edin.
+    [
+      {
+        "vaccineName": "Kuduz",
+        "administeredAtLocal": "2026-11-21T10:00:00",
+        "nextDueAtLocal": null,
+        "status": "Uygulandı"
+      }
+    ]
 
-2. Görev tekrar çalıştığında aynı bildirimin
-   çoğalmadığını doğrulayın.
 
-3. Adminin onayladığı bir randevu için atanmış
-   veteriner hesabıyla Muayenelerim sayfasından
-   yeni not kaydedin.
+JSON içindeki aşı ve tarih gösterim amaçlıdır.
 
-4. Hayvan sahibinin hesabına geçin ve
-   Bildirimlerim sayfasında notu kontrol edin.
+7. MCP entegrasyonu
 
-   Farklı bir müşteri hesabı bu bildirimi
-   görmemelidir.
+MCP sunucusu /mcp yolunda Streamable HTTP ile sunulur. Üye erişim anahtarı Authorization: Bearer <accessToken> başlığıyla iletilir. Anahtar, uygulamadaki API ve MCP erişimi sayfasından oluşturulur.
 
-5. Uygulama ve SQL Server ile gerçek derleme/
-   çalışma testi kendi ortamınızda yapılmalıdır.
+  • uygun_saatler | serviceId, date | Hizmet ve tarihe göre uygun saatleri getirir.
+  • asi_takvimi | petId | Üyenin hayvanına ait aşı geçmişini ve planını getirir.
+  • randevu_olustur | petId, serviceId, veterinarianId, startAt | Bekleyen randevu oluşturur. Veri yazdığı için çağrı öncesinde kullanıcı onayı alınır.
+
+MVC, REST ve MCP randevu oluşturmak için IAppointmentBookingService üzerinden aynı iş kurallarını kullanır. REST ve MCP aşı geçmişini PetVaccineHistoryService ile okur. Kullanıcı kimliği araç parametresi olarak alınmaz.
+
+MCP Inspector araç listesi
+
+[Görsel: MCP Inspector araç listesi | docs/screenshots/mcp-arac-listesi.webp]
+
+7.1 Uygun saatleri sorgulama
+
+Hizmet 2 ve 21.12.2026 tarihi için yapılan çağrı iki veterinerden toplam 64 saat aralığı döndürdü. İlk aralık 09.00–09.05 olarak görüldü.
+
+[Görsel: uygun_saatler giriş ve yanıtı | docs/screenshots/mcp-uygun-saatler.webp]
+
+7.2 Aşı takvimini sorgulama
+
+petId değeri 9 ile yapılan çağrı aşı bilgilerini döndürdü. Görüntüde araç girdisi ve yanıtın bir bölümü görülür.
+
+[Görsel: asi_takvimi giriş ve yanıtı | docs/screenshots/mcp-asi-takvimi.webp]
+
+7.3 Randevu oluşturma
+
+Çağrıda kullanılan parametreler
+
+    {
+      "petId": 9,
+      "serviceId": 4,
+      "veterinarianId": 12,
+      "startAt": "2026-12-21T09:00"
+    }
+
+
+Araç yanıtının içeriği
+
+    {"appointmentId":10,"status":"Pending"}
+
+
+[Görsel: randevu_olustur giriş ve yanıtı | docs/screenshots/mcp-randevu-olustur.webp]
+
+Randevunun uygulamada göründüğü ve admin tarafından onaylandığı bildirildi.
+
+8. Test sonuçları
+
+  • Üyenin kendi hayvanının aşı API'sini çağırması | HTTP 200 görüldü.
+  • MCP ile uygun saatleri listeleme | İki veteriner ve 64 aralık döndü.
+  • MCP ile aşı takvimini sorgulama | Yanıtın bir bölümü görüntülendi.
+  • MCP ile randevu oluşturma | Randevu 10, Pending durumunda döndü.
+  • Admin onayı | Randevunun admin ekranında onaylandığı bildirildi.
+  • Hayvan adresine erişim denemesi | HTTP 404 görüldü. Sahip hesabıyla aynı adresin açılması ayrıca kontrol edilmelidir.
+
+[Görsel: Hayvan adresine erişim denemesinde görülen 404 | docs/screenshots/sahiplik-404.webp]
+
+Tek bir 404 yanıtı sahiplik denetimini kanıtlamaz. Farklı üyeyle erişim, randevu çakışması, çalışma saati ve 12 saatlik bildirim senaryoları için ek uçtan uca test yapılmalıdır. Bu rapor otomatik test sonuçları içermez.
+
+9. Yerel çalıştırma
+
+1. .NET 10 SDK, Visual Studio ve SQL Server veya LocalDB kurulu olmalıdır.
+2. VetClinicSystem.slnx dosyasını açın ve NuGet paketlerini geri yükleyin.
+3. DefaultConnection bağlantısını kendi SQL Server ortamınıza göre ayarlayın. Parolaları kaynak koduna eklemeyin.
+4. Mevcut veritabanını yedekledikten sonra Package Manager Console içinde aşağıdaki komutu çalıştırın.
+
+    Update-Database -Project VetClinicSystem -StartupProject VetClinicSystem -Context ApplicationDbContext
+
+
+5. Geliştirme ortamında gerekiyorsa SeedAdminEmail ve SeedAdminPassword değerlerini yerel User Secrets ile yapılandırın. Var olan hesabın parolası bu ayarla değiştirilmez.
+6. HTTPS profiliyle uygulamayı başlatın. Admin hesabıyla klinik saatlerini, hizmetleri, veterinerleri ve hizmet atamalarını tanımlayın.
+7. Üye hesabını oluşturup e-posta doğrulamasını tamamlayın. API ve MCP testleri için üye hesabından geçici erişim anahtarı oluşturun.
+
+10. Kodda önemli noktalar
+
+  • Data/ApplicationDbContext.cs | Varlık ilişkileri, indeksler ve sütun yapılandırmaları
+  • Services/AppointmentBookingService.cs | Sahiplik, uygunluk, çakışma ve kayıt işlemi
+  • Services/VeterinarianScheduleService.cs | Klinik ve veteriner çalışma saatlerinin kontrolü
+  • Controllers/ClinicApiController.cs | REST uçları ve HTTP yanıtları
+  • Services/ClinicAssistantService.cs | REST ve MCP işlemleri için ortak servis
+  • Mcp/ClinicMcpTools.cs | Üç MCP aracının tanımı
+  • Services/VaccineReminderWorker.cs | Aşı hatırlatmalarının arka planda oluşturulması
+
+Bağlantı parolaları ve erişim anahtarları depoya eklenmemelidir. Ekran görüntülerinde kişisel veriler kapatılmalıdır.
+
+GÖRSELLER
+Bu düz metin dosyasında görseller gömülü değildir. Görseller rapor ZIP paketinin docs/screenshots klasöründedir. GitHub teslimi için README.md ve görselleri birlikte kullanın.
